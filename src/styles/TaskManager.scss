@@ -9,10 +9,12 @@
 
 		.kanban-column {
 			flex: 1;
+			margin-top: 20px;
 			background: #f5f5f5;
+			color: black;
 			padding: 1rem;
 			border-radius: 8px;
-			min-height: 200px;
+			min-height: 100px;
 
 			h3 {
 				text-align: center;

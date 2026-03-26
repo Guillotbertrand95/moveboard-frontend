@@ -74,4 +74,15 @@ export const deleteInformation = async (id) => {
 	return res.data;
 };
 
+// ------------------- Email -------------------
+export const sendEmail = async (emailData) => {
+	try {
+		const response = await api.post("/send-email", emailData);
+		return response.data;
+	} catch (error) {
+		console.error("Erreur lors de l'envoi de l'e-mail:", error);
+		throw error;
+	}
+};
+
 export default api;

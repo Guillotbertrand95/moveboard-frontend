@@ -6,24 +6,27 @@ import Modal from "./ModalOffice";
 import "../../styles/OfficeDashboardPage.scss";
 
 export default function OfficeDashboardPage() {
-	const [mainFilter, setMainFilter] = useState("taches"); // taches | stock | menu | reservations
-	const [sectionFilter, setSectionFilter] = useState("all"); // all | cuisine | bar | service | plonge
+	const [mainFilter, setMainFilter] = useState("taches");
+	const [sectionFilter, setSectionFilter] = useState("all");
 	const [data, setData] = useState([]);
+
 	const [modalOpen, setModalOpen] = useState(false);
 	const [modalData, setModalData] = useState([]);
 	const [modalDate, setModalDate] = useState(null);
 
-	const token = localStorage.getItem("token");
-	const staffId = localStorage.getItem("userId"); // récupère l’ID du collaborateur
+	const [detailOpen, setDetailOpen] = useState(false);
+	const [selectedItem, setSelectedItem] = useState(null);
 
-	// fetch général pour le tableau (sans date obligatoire)
+	const token = localStorage.getItem("token");
+
 	useEffect(() => {
 		const fetchData = async () => {
 			try {
 				let endpoint;
+
 				switch (mainFilter) {
 					case "taches":
-						endpoint = "/api/tasks/all"; // endpoint général pour toutes les tâches
+						endpoint = "/api/tasks";
 						break;
 					case "stock":
 						endpoint = "/api/stock";
@@ -35,23 +38,24 @@ export default function OfficeDashboardPage() {
 						endpoint = "/api/reservations";
 						break;
 					default:
-						endpoint = "/api/tasks/all";
+						endpoint = "/api/tasks";
 				}
 
-				const url = `http://localhost:5000${endpoint}`;
-
-				const response = await fetch(url, {
-					headers: {
-						Authorization: `Bearer ${token}`,
-						"Content-Type": "application/json",
+				const response = await fetch(
+					`http://localhost:5000${endpoint}`,
+					{
+						headers: {
+							Authorization: `Bearer ${token}`,
+							"Content-Type": "application/json",
+						},
 					},
-				});
+				);
 
 				if (!response.ok) {
 					console.error(
-						"Erreur fetch:",
+						"Erreur fetch :",
 						response.status,
-						response.statusText
+						response.statusText,
 					);
 					setData([]);
 					return;
@@ -74,34 +78,25 @@ export default function OfficeDashboardPage() {
 		fetchData();
 	}, [mainFilter, sectionFilter, token]);
 
-	// fetch spécifique pour le modal (date + optionnel staff)
+	const getItemDate = (item) => {
+		return (item.date || item.createdAt || "").slice(0, 10);
+	};
+
 	const handleDateClick = (info) => {
 		const clickedDate = info.dateStr;
 		setModalDate(clickedDate);
 
-		let endpoint = `/api/tasks?date=${clickedDate}`;
-		if (staffId) endpoint += `&staffId=${staffId}`; // filtre collaborateur si besoin
+		const filteredByDate = data.filter(
+			(item) => getItemDate(item) === clickedDate,
+		);
 
-		fetch(`http://localhost:5000${endpoint}`, {
-			headers: {
-				Authorization: `Bearer ${token}`,
-				"Content-Type": "application/json",
-			},
-		})
-			.then((res) => res.json())
-			.then((json) => {
-				const filtered =
-					sectionFilter === "all"
-						? json
-						: json.filter((item) => item.section === sectionFilter);
-				setModalData(filtered);
-			})
-			.catch((err) => {
-				console.error("Erreur chargement modal :", err);
-				setModalData([]);
-			});
-
+		setModalData(filteredByDate);
 		setModalOpen(true);
+	};
+
+	const handleEventClick = (item) => {
+		setSelectedItem(item);
+		setDetailOpen(true);
 	};
 
 	return (
@@ -115,28 +110,130 @@ export default function OfficeDashboardPage() {
 				setSectionFilter={setSectionFilter}
 			/>
 
-			<CalendarView data={data} onDateClick={handleDateClick} />
+			<CalendarView
+				data={data}
+				onDateClick={handleDateClick}
+				onEventClick={handleEventClick}
+			/>
 
 			<DashboardTable data={data} filter={mainFilter} />
 
 			<Modal open={modalOpen} onClose={() => setModalOpen(false)}>
 				<h3>Données du {modalDate}</h3>
+
 				{modalData.length === 0 ? (
 					<p>Aucun élément pour cette date.</p>
 				) : (
-					<ul>
+					<ul className="modal-list">
 						{modalData.map((item, idx) => (
-							<li key={idx}>
+							<li
+								key={item._id || idx}
+								onClick={() => {
+									setSelectedItem(item);
+									setDetailOpen(true);
+								}}
+								style={{
+									cursor: "pointer",
+									marginBottom: "10px",
+								}}
+							>
 								{mainFilter === "taches" &&
-									`${item.title} (${item.status})`}
+									`${item.title || item.name} (${item.status})`}
 								{mainFilter === "stock" &&
 									`${item.name} : ${item.quantity}`}
-								{mainFilter === "menu" && item.title}
+								{mainFilter === "menu" && `${item.title}`}
 								{mainFilter === "reservations" &&
 									`${item.customerName} (${item.guests} invités)`}
 							</li>
 						))}
 					</ul>
+				)}
+			</Modal>
+
+			<Modal open={detailOpen} onClose={() => setDetailOpen(false)}>
+				<h3>Détail</h3>
+
+				{selectedItem && (
+					<div className="detail-card">
+						{mainFilter === "taches" && (
+							<>
+								<p>
+									<strong>Titre :</strong>{" "}
+									{selectedItem.title || selectedItem.name}
+								</p>
+								<p>
+									<strong>Statut :</strong>{" "}
+									{selectedItem.status}
+								</p>
+								<p>
+									<strong>Section :</strong>{" "}
+									{selectedItem.section}
+								</p>
+								<p>
+									<strong>Date :</strong>{" "}
+									{selectedItem.date ||
+										selectedItem.createdAt}
+								</p>
+							</>
+						)}
+
+						{mainFilter === "stock" && (
+							<>
+								<p>
+									<strong>Nom :</strong> {selectedItem.name}
+								</p>
+								<p>
+									<strong>Quantité :</strong>{" "}
+									{selectedItem.quantity}
+								</p>
+								<p>
+									<strong>Section :</strong>{" "}
+									{selectedItem.section}
+								</p>
+								<p>
+									<strong>Date :</strong>{" "}
+									{selectedItem.date ||
+										selectedItem.createdAt}
+								</p>
+							</>
+						)}
+
+						{mainFilter === "menu" && (
+							<>
+								<p>
+									<strong>Titre :</strong>{" "}
+									{selectedItem.title}
+								</p>
+								<p>
+									<strong>Description :</strong>{" "}
+									{selectedItem.description}
+								</p>
+								<p>
+									<strong>Date :</strong>{" "}
+									{selectedItem.date ||
+										selectedItem.createdAt}
+								</p>
+							</>
+						)}
+
+						{mainFilter === "reservations" && (
+							<>
+								<p>
+									<strong>Client :</strong>{" "}
+									{selectedItem.customerName}
+								</p>
+								<p>
+									<strong>Invités :</strong>{" "}
+									{selectedItem.guests}
+								</p>
+								<p>
+									<strong>Date :</strong>{" "}
+									{selectedItem.date ||
+										selectedItem.createdAt}
+								</p>
+							</>
+						)}
+					</div>
 				)}
 			</Modal>
 		</div>

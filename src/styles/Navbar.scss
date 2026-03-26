@@ -10,8 +10,8 @@
 	justify-content: space-between;
 
 	padding: 0 2rem;
-	background-color: #222;
-	color: white;
+	background-color: #f5f1e8;
+	color: #1f1f1f;
 
 	box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
 	z-index: 1000;
@@ -31,7 +31,7 @@
 			a,
 			button {
 				// <- applique le style aux liens ET boutons
-				color: white;
+				color: #1f1f1f; // même couleur que le texte de la navbar
 				text-decoration: none;
 				font-weight: 500;
 				background: none;

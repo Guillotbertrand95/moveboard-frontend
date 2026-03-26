@@ -1,32 +1,45 @@
 .manager {
 	display: flex;
 	flex-direction: column;
-	align-items: center;
 	justify-content: center;
+	align-items: center;
 	min-height: 100vh;
+	background: #f5f1e8;
+	font-family: "jura", sans-serif;
 	padding: 20px;
-	background: #023e4b;
 }
 
 .intro-manager {
 	display: flex;
 	flex-direction: column;
 	text-align: center;
+	align-items: center;
 	margin: 20px 0;
 	gap: 10px;
-	font-family: "jura", sans-serif;
 }
+
 .action-manager {
-	margin: 30px 0;
-	display: flex;
-	justify-content: center;
-
-	gap: 10px;
-
+	margin-top: 2rem;
 	display: grid;
-	grid-template-columns: repeat(2, 1fr); // 2 colonnes fixes
-	grid-template-rows: repeat(2, 1fr); // 2 lignes fixes (optionnel)
+	grid-template-columns: repeat(2, 1fr);
+	grid-template-rows: repeat(2, 1fr);
+	gap: 1.5rem;
 
-	width: 80%;
+	max-width: 100%;
 	height: 200px;
+}
+
+.action-manager button {
+	padding: 1rem 2rem;
+	font-size: 1.1rem;
+	border: none;
+	background-color: #61dafb;
+	color: white;
+	border-radius: 60px;
+	cursor: pointer;
+	transition: background 0.3s ease;
+}
+
+.action-manager button:hover {
+	background-color: #21a1f1;
 }

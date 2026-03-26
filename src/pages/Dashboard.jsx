@@ -12,10 +12,7 @@ export default function Dashboard() {
 				</p>
 
 				<div className="dashboard-buttons">
-					<DashboardButton
-						label="📦 Gestion des stocks"
-						path="/stock"
-					/>
+					<DashboardButton label="📦 Stocks" path="/stock" />
 					<DashboardButton
 						label="📅 Réservations"
 						path="/reservations"

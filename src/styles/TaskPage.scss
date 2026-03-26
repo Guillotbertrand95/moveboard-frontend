@@ -27,17 +27,30 @@
 	justify-content: center;
 	min-height: 100vh;
 	padding: 20px;
-	background: #023e4b;
 }
-
-.task-filters {
+.task-intro {
 	display: flex;
 	flex-direction: column;
+	text-align: center;
+	align-items: center;
+	margin: 20px 0;
+	gap: 10px;
+}
+.task-filters {
+	display: flex;
+	flex-direction: row;
 	align-items: center;
 	justify-content: center;
-	min-height: 10vh;
-	padding: 20px;
-	background: #023e4b;
+	min-height: 5vh;
+	padding: 10px;
+
+	gap: 20px;
+}
+.pickers-container {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
 	gap: 20px;
 }
 .modal-TaskPage {
@@ -53,11 +66,9 @@
 	z-index: 1000;
 }
 .picker {
-	background: #023e4b;
-
 	padding: 1rem;
 	border-radius: 50px;
-	box-shadow: 0 4px 12px rgba(206, 219, 18, 0.945);
+
 	margin-top: 0.5rem;
 	min-width: 200px;
 	max-width: 300px;

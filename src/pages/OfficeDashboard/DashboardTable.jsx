@@ -1,4 +1,4 @@
-export default function DashboardTable({ data, filter }) {
+export default function DashboardTable({ data, filter, onRowClick }) {
 	return (
 		<table className="dashboard-table">
 			<thead>
@@ -26,10 +26,14 @@ export default function DashboardTable({ data, filter }) {
 			</thead>
 			<tbody>
 				{data.map((item, idx) => (
-					<tr key={idx}>
+					<tr
+						key={item._id || idx}
+						onClick={() => onRowClick?.(item)}
+						style={{ cursor: "pointer" }}
+					>
 						{filter === "taches" && (
 							<>
-								<td>{item.name}</td>
+								<td>{item.name || item.title}</td>
 								<td>{item.status}</td>
 							</>
 						)}
